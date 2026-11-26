@@ -1,5 +1,6 @@
 #include "editorWindows.h"
 #include <EditorUtils/editorStatics.h>
+#include <EditorFiles/cyprojectFile.h>
 #include <ServiceLocator/locator.h>
 #include <pfd/portable-file-dialogs.h>
 #include <imgui/imgui.h>
@@ -67,6 +68,7 @@ void EditorWindows::ShowNewProjectWindow()
 
 bool CreateProject(const NewProjectData& project_data)
 {
+	// 1. Check if the source folder exists
 	std::filesystem::path source_folder(project_data.folderPath);
 	if (!std::filesystem::is_directory(source_folder))
 	{
@@ -74,6 +76,7 @@ bool CreateProject(const NewProjectData& project_data)
 		return false;
 	}
 
+	// 2. Check if a project with the same name already exists at the selected location
 	std::filesystem::path project_folder = source_folder / project_data.projectName;
 	if (std::filesystem::exists(project_folder))
 	{
@@ -81,6 +84,7 @@ bool CreateProject(const NewProjectData& project_data)
 		return false;
 	}
 
+	// 3. Create the project folder
 	std::error_code error;
 	if (!std::filesystem::create_directory(project_folder, error))
 	{
@@ -89,18 +93,38 @@ bool CreateProject(const NewProjectData& project_data)
 		return false;
 	}
 
+	// 4. Create the .cyproject file on disk
 	std::filesystem::path project_file = project_folder / project_data.projectName;
 	project_file += ".cyproject";
-	std::ofstream file(project_file);
-	if (!file.is_open())
 	{
-		Locator::getLog().LogMessage_Category("New Project: Failed to create the project file!", LogCategory::Error);
+		std::ofstream file(project_file);
+		if (!file.is_open())
+		{
+			Locator::getLog().LogMessage_Category("New Project: Failed to create the project file!", LogCategory::Error);
+			return false;
+		}
+	}
+
+	// 5. Create a default cyproject object and fill its values
+	CyprojectFile cyproject_file;
+	cyproject_file.buildName = project_data.projectName;
+
+	// 6. Save the cyproject object into the .cyproject file
+	if (!cyproject_file.saveToDisk(project_file))
+	{
+		Locator::getLog().LogMessage_Category("New Project: Failed to create the project files!", LogCategory::Error);
+		
+		// 6 bis. Clean the project folder if the .cyproject file saving failed
+		if (!std::filesystem::remove_all(project_folder, error))
+		{
+			Locator::getLog().LogMessage_Category("New Project Cleanup: Failed to clean the unfinished project folder at \"" + project_folder.string() + "\". It is advised to clean the folder manually.", LogCategory::Warning);
+			Locator::getLog().LogMessage_Category(error.message(), LogCategory::Warning);
+		}
+		
 		return false;
 	}
 
-	// TODO: Fill the project file with informations
-
-	file.close();
+	// 7. Success, return true to close the new project window
 	Locator::getLog().LogMessage_Category("Successfully created project '" + project_data.projectName + "' at location '" + source_folder.string() + "'.", LogCategory::Info);
 	return true;
 }

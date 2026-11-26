@@ -14,7 +14,7 @@
 
 ~ Editeur phase 02 "Editeur de Projet" : - en cours
 	- Pouvoir créer des projets (dossier racine + fichier .cyproject) depuis l'interface de l'éditeur - fait
-	- Remplir le fichier .cyproject (json) avec des valeurs (engine version & build name pour le moment)
+	- Remplir le fichier .cyproject (json) avec des valeurs (engine version & build name pour le moment) - fait
 	- Pouvoir ouvrir des projets et faire une fenêtre "Project Settings" disponible uniquement avec un projet ouvert
 	- Sauvegarder les projets récents (+ le imgui.ini ?) dans les AppData
 	- Générer automatiquement la solution visual studio dans le projet (avec les headers, les libs, etc.)
