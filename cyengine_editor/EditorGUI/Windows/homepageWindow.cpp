@@ -1,5 +1,6 @@
 #include "editorWindows.h"
 #include <EditorUtils/guiHelper.h>
+#include <EditorUtils/editorStatics.h>
 #include <imgui/imgui.h>
 
 
@@ -19,6 +20,11 @@ void EditorWindows::ShowHomepageWindow(const char* layout)
 
 	// Set the window content
 	ImGui::Text("Welcome to the Cy-Engine editor");
+
+	if (EditorStatics::currentProject.has_value())
+	{
+		ImGui::Text("A project is currently opened.");
+	}
 
 	// End the window section
 	ImGui::End();

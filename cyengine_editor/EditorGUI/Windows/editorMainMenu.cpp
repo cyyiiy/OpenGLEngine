@@ -1,6 +1,8 @@
 #include "editorWindows.h"
 #include <EditorUtils/editorStatics.h>
+#include <EditorFiles/cyprojectFile.h>
 #include <ServiceLocator/locator.h>
+#include <pfd/portable-file-dialogs.h>
 #include <Core/window.h>
 #include <imgui/imgui.h>
 #include <GLFW/glfw3.h>
@@ -28,7 +30,22 @@ void EditorWindows::ShowMainMenu()
 			if (ImGui::MenuItem("Open Project"))
 			{
 				// TODO: Open an existing project
+				const std::vector<std::string> project = pfd::open_file("Open Project", "", { ".cyproject" }).result();
+				if (!project.empty())
+				{
+					Locator::getLog().LogMessage_Category("Opened project \"" + project.at(0) + "\"", LogCategory::Info);
+					EditorStatics::currentProject = CyprojectFile();
+				}
 			}
+
+			const bool project_opened = EditorStatics::currentProject.has_value();
+			if (!project_opened) ImGui::BeginDisabled();
+			if (ImGui::MenuItem("Close Project"))
+			{
+				Locator::getLog().LogMessage_Category("Closed the currently opened project.", LogCategory::Info);
+				EditorStatics::currentProject.reset();
+			}
+			if (!project_opened) ImGui::EndDisabled();
 
 			ImGui::Separator();
 

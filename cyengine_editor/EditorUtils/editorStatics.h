@@ -1,8 +1,11 @@
 #pragma once
 #include <EditorUtils/editorTypes.h>
+#include <EditorFiles/cyprojectFile.h>
 #include <imgui/imgui.h>
+#include <optional>
 #include <string>
 #include <vector>
+
 
 struct LogMessage
 {
@@ -18,6 +21,7 @@ public:
 	static bool needResetLayout;
 
 	static EditorTypes::NewProjectData newProjectData;
+	static std::optional<CyprojectFile> currentProject;
 
 	static std::vector<LogMessage> logMessages;
 
