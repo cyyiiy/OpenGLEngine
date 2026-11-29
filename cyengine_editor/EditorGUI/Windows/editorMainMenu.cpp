@@ -33,8 +33,20 @@ void EditorWindows::ShowMainMenu()
 				const std::vector<std::string> project = pfd::open_file("Open Project", "", { ".cyproject" }).result();
 				if (!project.empty())
 				{
-					Locator::getLog().LogMessage_Category("Opened project \"" + project.at(0) + "\"", LogCategory::Info);
-					EditorStatics::currentProject = CyprojectFile();
+					CyprojectFile cyproject;
+					CyprojectFile::LoadError error;
+					const bool result = cyproject.loadFromDisk(project.at(0), error);
+
+					if (!result)
+					{
+						// TODO: Do something different depending of the error?
+						Locator::getLog().LogMessage_Category("Failed to open project \"" + project.at(0) + "\"", LogCategory::Error);
+					}
+					else
+					{
+						Locator::getLog().LogMessage_Category("Opened project \"" + project.at(0) + "\"", LogCategory::Info);
+						EditorStatics::currentProject = cyproject;
+					}
 				}
 			}
 

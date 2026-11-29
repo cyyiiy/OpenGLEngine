@@ -124,7 +124,9 @@ bool CreateProject(const NewProjectData& project_data)
 		return false;
 	}
 
-	// 7. Success, return true to close the new project window
+	// 7. Success, set the created project as the opened one
 	Locator::getLog().LogMessage_Category("Successfully created project '" + project_data.projectName + "' at location '" + source_folder.string() + "'.", LogCategory::Info);
+	EditorStatics::currentProject = cyproject_file;
+
 	return true;
 }

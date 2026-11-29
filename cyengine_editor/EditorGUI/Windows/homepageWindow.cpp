@@ -2,6 +2,7 @@
 #include <EditorUtils/guiHelper.h>
 #include <EditorUtils/editorStatics.h>
 #include <imgui/imgui.h>
+#include <string>
 
 
 void EditorWindows::ShowHomepageWindow(const char* layout)
@@ -23,7 +24,13 @@ void EditorWindows::ShowHomepageWindow(const char* layout)
 
 	if (EditorStatics::currentProject.has_value())
 	{
-		ImGui::Text("A project is currently opened.");
+		CyprojectFile& project = EditorStatics::currentProject.value();
+
+		std::string text = "The project " + project.buildName + " is currently opened";
+		ImGui::Text(text.c_str());
+
+		text = "Engine version: " + project.engineVersion;
+		ImGui::Text(text.c_str());
 	}
 
 	// End the window section
