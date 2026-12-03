@@ -154,7 +154,6 @@
     <ClCompile Include="EditorCore\editorLogManager.cpp" />
     <ClCompile Include="EditorCore\scenesManager.cpp" />
     <ClCompile Include="EditorFiles\cyprojectFile.cpp" />
-    <ClCompile Include="EditorFiles\cyprojectFileTemp.cpp" />
     <ClCompile Include="EditorGUI\Layouts\exampleLayout.cpp" />
     <ClCompile Include="EditorGUI\Layouts\homepageLayout.cpp" />
     <ClCompile Include="EditorGUI\Windows\editorMainMenu.cpp" />
@@ -193,7 +192,6 @@
     <ClInclude Include="EditorCore\editorLogManager.h" />
     <ClInclude Include="EditorCore\scenesManager.h" />
     <ClInclude Include="EditorFiles\cyprojectFile.h" />
-    <ClInclude Include="EditorFiles\cyprojectFileTemp.h" />
     <ClInclude Include="EditorGUI\Layouts\editorLayouts.h" />
     <ClInclude Include="EditorGUI\Windows\editorWindows.h" />
     <ClInclude Include="EditorLibrary\imgui\imconfig.h" />

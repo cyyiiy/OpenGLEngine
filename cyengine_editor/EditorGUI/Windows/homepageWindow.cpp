@@ -28,9 +28,6 @@ void EditorWindows::ShowHomepageWindow(const char* layout)
 
 		std::string text = "The project " + project.buildName + " is currently opened";
 		ImGui::Text(text.c_str());
-
-		text = "Engine version: " + project.engineVersion;
-		ImGui::Text(text.c_str());
 	}
 
 	// End the window section

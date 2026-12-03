@@ -1,13 +1,22 @@
 #include "cyprojectFile.h"
 #include <ServiceLocator/locator.h>
 #include <nlohmann/json.hpp>
+#include <charconv>
 #include <fstream>
 
 using nlohmann::json;
 
+struct CyprojectFile::Impl
+{
+	json data;
+
+	explicit Impl(json _data) : data(std::move(_data)) {}
+};
+
 
 // ----- JSON getters declarations -----
 bool getStringInJson(const json& jsonData, const std::string& jsonKey, std::string& stringOutput, std::string& errorMessage);
+void getStringInJsonNoError(const json& jsonData, const std::string& jsonKey, std::string& stringOutput, const std::string& fallback, bool& warning);
 
 
 // ----- Class functions -----
@@ -28,8 +37,9 @@ bool CyprojectFile::saveToDisk(const std::filesystem::path& diskFilePath)
 
 		// Create the json object
 		json json_obj;
-		json_obj["engine_version"] = engineVersion;
 		json_obj["build_name"] = buildName;
+
+		json_obj["engine_version"] = EditorConstants::EngineVersion;
 
 		// Write the json in the temporary file
 		out << json_obj.dump(4) << '\n';
@@ -85,22 +95,40 @@ bool CyprojectFile::loadFromDisk(const std::filesystem::path& diskFilePath, Load
 		return false;
 	}
 
-	// 4. Retrieve the data in the json
+	// 4. Retrieve the engine version of the project
 	std::string error_msg;
-	
-	if (!getStringInJson(json_data, "engine_version", engineVersion, error_msg))
+	std::string engine_version;
+	if (!getStringInJson(json_data, "engine_version", engine_version, error_msg))
 	{
 		Locator::getLog().LogMessage_Category("Cyproject loading: " + error_msg + " in the file \"" + file_path_str + "\"!", LogCategory::Error);
-		error = IncompleteData;
+		error = NoEngineVersion;
 		return false;
 	}
 
-	if (!getStringInJson(json_data, "build_name", buildName, error_msg))
+	// 5. Compare the engine version to the one in use
+	if (!checkEngineVersion(engine_version, error))
 	{
-		Locator::getLog().LogMessage_Category("Cyproject loading: " + error_msg + " in the file \"" + file_path_str + "\"!", LogCategory::Error);
-		error = IncompleteData;
+		Locator::getLog().LogMessage_Category("Cyproject loading: Wrongly formatted engine version \"" + engine_version + "\" in the file \"" + file_path_str + "\"!", LogCategory::Error);
+		error = NoEngineVersion;
 		return false;
 	}
+
+	impl = std::make_unique<Impl>(json_data);
+	return true;
+}
+
+bool CyprojectFile::parseData(bool& warnings)
+{
+	if (!impl)
+	{
+		Locator::getLog().LogMessage_Category("Cyproject parse data: Can't parse data on a cyproject file that hasn't been loaded.", LogCategory::Warning);
+		return false;
+	}
+
+	std::string error_msg;
+
+	// Get all data in "no-error mode" (fallbacks to default value if not found in json)
+	getStringInJsonNoError(impl->data, "build_name", buildName, "CyEngineProject", warnings);
 
 	return true;
 }
@@ -125,4 +153,103 @@ bool getStringInJson(const json& jsonData, const std::string& jsonKey, std::stri
 
 	stringOutput = json_iterator->get<std::string>();
 	return true;
+}
+
+void getStringInJsonNoError(const json& jsonData, const std::string& jsonKey, std::string& stringOutput, const std::string& fallback, bool& warning)
+{
+	std::string error_msg;
+	if (getStringInJson(jsonData, jsonKey, stringOutput, error_msg)) return;
+
+	Locator::getLog().LogMessage_Category(error_msg, LogCategory::Warning);
+	warning = true;
+	stringOutput = fallback;
+}
+
+
+// ----- Helpers -----
+bool CyprojectFile::checkEngineVersion(const std::string& version, LoadError& error)
+{
+	const auto engine_version = parseVersion(EditorConstants::EngineVersion);
+	if (!engine_version.has_value())
+	{
+		// Explicitely crash the editor if this ever occurs
+		Locator::getLog().LogMessage_Category("The constexpr engine version in `EditorStatics` is not correctly formatted!", LogCategory::Crash);
+		throw std::exception("The constexpr engine version in `EditorStatics` is not correctly formatted!");
+	}
+
+	const auto project_version = parseVersion(version);
+	if (!project_version.has_value())
+	{
+		return false;
+	}
+
+	if (*project_version > *engine_version) error = NewerVersion;
+	else if (*project_version < *engine_version) error = OlderVersion;
+	else error = NoError;
+
+	return true;
+}
+
+std::optional<std::array<int, 3>> CyprojectFile::parseVersion(std::string_view str)
+{
+	std::array<int, 3> result{};
+	const char* ptr = str.data();
+	const char* const end = ptr + str.size();
+
+	for (std::size_t i = 0; i < result.size(); ++i)
+	{
+		// Check for '.' before the 2nd and the 3rd number
+		if (i > 0)
+		{
+			if (ptr == end || *ptr != '.') return std::nullopt;
+			++ptr;
+		}
+
+		// Explicitely discard '-' (`from_chars` accept it by default)
+		if (ptr == end || *ptr == '-') return std::nullopt;
+
+		const auto [next, error] = std::from_chars(ptr, end, result[i]);
+		if (error != std::errc{}) return std::nullopt; // Error if not an int
+
+		ptr = next;
+	}
+
+	// Check that there is nothing after the 3rd number
+	if (ptr != end) return std::nullopt;
+
+	return result;
+}
+
+
+// ----- Constructors -----
+CyprojectFile::CyprojectFile() = default;
+CyprojectFile::~CyprojectFile() = default;
+
+CyprojectFile::CyprojectFile(const CyprojectFile& other) :
+	buildName(other.buildName) // TODO: copy all the settings (also do it for the 3 other constructors)
+{
+	if (other.impl) impl = std::make_unique<Impl>(*other.impl);
+}
+
+CyprojectFile& CyprojectFile::operator=(const CyprojectFile& other)
+{
+	if (this == &other) return *this;
+
+	if (other.impl) impl = std::make_unique<Impl>(*other.impl);
+	else impl.reset();
+
+	buildName = other.buildName;
+
+	return *this;
+}
+
+CyprojectFile::CyprojectFile(CyprojectFile&& other) noexcept :
+	impl(std::move(other.impl)), buildName(std::move(other.buildName)) {}
+
+CyprojectFile& CyprojectFile::operator=(CyprojectFile&& other) noexcept
+{
+	if (this == &other) return *this;
+	impl = std::move(other.impl);
+	buildName = std::move(other.buildName);
+	return *this;
 }

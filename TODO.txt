@@ -84,6 +84,8 @@
 
 ~ Remettre des fonctions de print debug dans l'ECS (faire comme les print debugs de l'Asset Manager)
 
+~ Ajouter un système de fenêtre de notifications dans l'éditeur
+
 ~ Compute la direction des Spot Light en fonction de la rotation de l'Entity (avoir une rotation offset ? avoir un vecteur de direction offset ?)
 [Probablement obsolète une fois l'ECS V3 implémenté, à voir]
 
