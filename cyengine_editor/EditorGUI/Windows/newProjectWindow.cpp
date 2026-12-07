@@ -21,10 +21,15 @@ void EditorWindows::ShowNewProjectWindow()
 	const ImGuiWindowFlags window_flags =
 		ImGuiWindowFlags_NoCollapse |
 		ImGuiWindowFlags_NoResize |
-		ImGuiWindowFlags_NoDocking;
+		ImGuiWindowFlags_NoDocking |
+		ImGuiWindowFlags_NoSavedSettings;
 
 	// Force the window size
 	ImGui::SetNextWindowSize(ImVec2(550, 200));
+
+	// Force the window position (only when created)
+	ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+	ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 
 	// Create the window
 	ImGui::Begin(EditorWindows::NEW_PROJECT_WINDOW, &new_project_data.windowOpened, window_flags);

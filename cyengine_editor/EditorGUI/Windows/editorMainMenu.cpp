@@ -16,6 +16,7 @@ void EditorWindows::ShowMainMenu()
 	{
 		if (ImGui::BeginMenu("File"))
 		{
+			ImGui::BeginDisabled(EditorStatics::newProjectData.windowOpened);
 			if (ImGui::MenuItem("New Project"))
 			{
 				EditorTypes::NewProjectData& new_project_data = EditorStatics::newProjectData;
@@ -26,94 +27,35 @@ void EditorWindows::ShowMainMenu()
 					new_project_data.folderPath = "";
 				}
 			}
+			ImGui::EndDisabled();
 
+			ImGui::BeginDisabled(EditorStatics::openProjectData.windowOpened);
 			if (ImGui::MenuItem("Open Project")) // TODO: Move this in a function in a separate file
 			{
-				const std::vector<std::string> project = pfd::open_file("Open Project", "", { ".cyproject" }).result();
-				if (!project.empty())
+				EditorTypes::OpenProjectData& open_project_data = EditorStatics::openProjectData;
+				if (!open_project_data.windowOpened)
 				{
-					const std::string project_path = project.at(0);
-					Locator::getLog().LogMessage_Category("Opening project \"" + project_path + "\"...", LogCategory::Info);
-
-					CyprojectFile cyproject;
-					CyprojectFile::LoadError error;
-					const bool result = cyproject.loadFromDisk(project_path, error);
-
-					if (result == false) // The .cyproject file could not be opened/parsed
+					const std::vector<std::string> project_path_vector = pfd::open_file("Open Project", "", { ".cyproject" }).result();
+					if (!project_path_vector.empty())
 					{
-						switch (error)
-						{
-						case CyprojectFile::LoadError::FileNotOpened:
-							Locator::getLog().LogMessage_Category("Failed to open the project file \"" + project_path + "\". Check if this file is opened by another process or if it is corrupted.", LogCategory::Error);
-							break;
+						const std::string project_path = project_path_vector.at(0);
+						Locator::getLog().LogMessage_Category("Opening project \"" + project_path + "\"...", LogCategory::Info);
 
-						case CyprojectFile::LoadError::InvalidFile:
-							Locator::getLog().LogMessage_Category("Failed to parse the project file \"" + project_path + "\". Check if there are errors in the internal format of the file.", LogCategory::Error);
-							break;
-
-						case CyprojectFile::LoadError::NoEngineVersion:
-							Locator::getLog().LogMessage_Category("Failed to read the engine version in the project file \"" + project_path + "\".", LogCategory::Error);
-							break;
-
-						default:
-							Locator::getLog().LogMessage_Category("An unknown error happened while opening the project file \"" + project_path + "\".", LogCategory::Error);
-							break;
-						}
-
-						// TODO: Allow to still open the project by re-creating a cyproject file?
-					}
-					else
-					{
-						if (error == CyprojectFile::LoadError::NoError)
-						{
-							bool parse_warnings;
-							if (cyproject.parseData(parse_warnings))
-							{
-								if (parse_warnings == true)
-								{
-									Locator::getLog().LogMessage_Category("Some data were not found in project \"" + project_path + "\", and default values have been used. You may want to not save the project if you don't want these default values to overwrite in the file.", LogCategory::Warning);
-								}
-
-								Locator::getLog().LogMessage_Category("Opened project \"" + project_path + "\"", LogCategory::Info);
-								EditorStatics::currentProject = cyproject;
-							}
-							else
-							{
-								Locator::getLog().LogMessage_Category("Failed to parse the project data in the project file \"" + project_path + "\".", LogCategory::Error);
-							}
-
-						}
-						else // The .cyproject file has been correctly parsed, but the engine version is not compatible
-						{
-							switch (error)
-							{
-							case CyprojectFile::LoadError::NewerVersion:
-								Locator::getLog().LogMessage_Category("The project version is newer than the engine version in the project file \"" + project_path + "\". The project won't open for now.", LogCategory::Warning);
-								// TODO: Ask if the project version should be downgraded before finishing the opening
-								break;
-
-							case CyprojectFile::LoadError::OlderVersion:
-								Locator::getLog().LogMessage_Category("The project version is older than the engine version in the project file \"" + project_path + "\". The project won't open for now.", LogCategory::Warning);
-								// TODO: Ask if the project version should be upgraded before finishing the opening
-								break;
-							
-							default:
-								Locator::getLog().LogMessage_Category("An unknown error happened while opening the project file \"" + project_path + "\".", LogCategory::Error);
-								break;
-							}
-						}
+						open_project_data.windowOpened = true;
+						open_project_data.state = EditorTypes::OpenProjectData::WaitingForLoad;
+						open_project_data.projectPath = project_path;
 					}
 				}
 			}
+			ImGui::EndDisabled();
 
-			const bool project_opened = EditorStatics::currentProject.has_value();
-			if (!project_opened) ImGui::BeginDisabled();
+			ImGui::BeginDisabled(!EditorStatics::currentProject.has_value());
 			if (ImGui::MenuItem("Close Project"))
 			{
 				Locator::getLog().LogMessage_Category("Closed the currently opened project.", LogCategory::Info);
 				EditorStatics::currentProject.reset();
 			}
-			if (!project_opened) ImGui::EndDisabled();
+			ImGui::EndDisabled();
 
 			ImGui::Separator();
 

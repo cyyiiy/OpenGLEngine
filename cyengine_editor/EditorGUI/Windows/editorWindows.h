@@ -3,6 +3,7 @@
 namespace EditorWindows
 {
 	const static char* NEW_PROJECT_WINDOW = "New Project";
+	const static char* OPEN_PROJECT_WINDOW = "Open Project";
 	const static char* HOMEPAGE_WINDOW_NAME = "Homepage";
 	const static char* VIEWPORT_WINDOW_NAME = "Viewport";
 	const static char* LOGS_WINDOW_NAME = "Logs";
@@ -13,6 +14,7 @@ namespace EditorWindows
 	void ShowMainMenu();
 
 	void ShowNewProjectWindow();
+	void ShowOpenProjectWindow();
 
 	void ShowHomepageWindow(const char* layout);
 

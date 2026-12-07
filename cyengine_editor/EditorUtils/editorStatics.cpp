@@ -4,6 +4,7 @@
 bool EditorStatics::isViewportFocused = false;
 bool EditorStatics::needResetLayout = false;
 EditorTypes::NewProjectData EditorStatics::newProjectData;
+EditorTypes::OpenProjectData EditorStatics::openProjectData;
 std::optional<CyprojectFile> EditorStatics::currentProject;
 std::vector<LogMessage> EditorStatics::logMessages{};
 Window* EditorStatics::window = nullptr;

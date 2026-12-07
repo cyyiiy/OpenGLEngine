@@ -11,4 +11,22 @@ namespace EditorTypes
 		std::string projectName{ "" };
 		std::string folderPath{ "" };
 	};
+
+	struct OpenProjectData
+	{
+		enum OpenProjectState
+		{
+			Null,
+			WaitingForLoad,
+			Loading,
+			Success,
+			Fail
+		};
+
+		OpenProjectData() {}
+
+		bool windowOpened{ false };
+		OpenProjectState state{ Null };
+		std::string projectPath{ "" };
+	};
 }

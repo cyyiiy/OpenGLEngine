@@ -118,6 +118,7 @@ void Editor::run()
 		// Show the editor layout
 		EditorLayouts::ShowHomepageLayout();
 		if (EditorStatics::newProjectData.windowOpened) EditorWindows::ShowNewProjectWindow();
+		if (EditorStatics::openProjectData.windowOpened) EditorWindows::ShowOpenProjectWindow();
 
 		// Render the engine inside a render target
 		RenderTargetTexture& viewport_render_target = *EditorAssets::GetViewportRenderTarget();

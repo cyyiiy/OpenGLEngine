@@ -21,6 +21,7 @@ public:
 	static bool needResetLayout;
 
 	static EditorTypes::NewProjectData newProjectData;
+	static EditorTypes::OpenProjectData openProjectData;
 	static std::optional<CyprojectFile> currentProject;
 
 	static std::vector<LogMessage> logMessages;
