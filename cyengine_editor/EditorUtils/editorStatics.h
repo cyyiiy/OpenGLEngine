@@ -2,7 +2,7 @@
 #include <EditorUtils/editorTypes.h>
 #include <EditorFiles/cyprojectFile.h>
 #include <imgui/imgui.h>
-#include <optional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -22,7 +22,7 @@ public:
 
 	static EditorTypes::NewProjectData newProjectData;
 	static EditorTypes::OpenProjectData openProjectData;
-	static std::optional<CyprojectFile> currentProject;
+	static std::unique_ptr<CyprojectFile> currentProject;
 
 	static std::vector<LogMessage> logMessages;
 

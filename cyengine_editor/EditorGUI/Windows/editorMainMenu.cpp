@@ -49,7 +49,7 @@ void EditorWindows::ShowMainMenu()
 			}
 			ImGui::EndDisabled();
 
-			ImGui::BeginDisabled(!EditorStatics::currentProject.has_value());
+			ImGui::BeginDisabled(!EditorStatics::currentProject.operator bool()); // Check if there is a project currently opened
 			if (ImGui::MenuItem("Close Project"))
 			{
 				Locator::getLog().LogMessage_Category("Closed the currently opened project.", LogCategory::Info);

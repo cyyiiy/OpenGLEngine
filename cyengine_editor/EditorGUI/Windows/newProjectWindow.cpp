@@ -111,11 +111,11 @@ bool CreateProject(const NewProjectData& project_data)
 	}
 
 	// 5. Create a default cyproject object and fill its values
-	CyprojectFile cyproject_file;
-	cyproject_file.buildName = project_data.projectName;
+	std::unique_ptr<CyprojectFile> cyproject_file = std::make_unique<CyprojectFile>();
+	cyproject_file->buildName = project_data.projectName;
 
 	// 6. Save the cyproject object into the .cyproject file
-	if (!cyproject_file.saveToDisk(project_file))
+	if (!cyproject_file->saveToDisk(project_file))
 	{
 		Locator::getLog().LogMessage_Category("New Project: Failed to create the project files!", LogCategory::Error);
 		
@@ -131,7 +131,7 @@ bool CreateProject(const NewProjectData& project_data)
 
 	// 7. Success, set the created project as the opened one
 	Locator::getLog().LogMessage_Category("Successfully created project '" + project_data.projectName + "' at location '" + source_folder.string() + "'.", LogCategory::Info);
-	EditorStatics::currentProject = cyproject_file;
+	EditorStatics::currentProject = std::move(cyproject_file);
 
 	return true;
 }

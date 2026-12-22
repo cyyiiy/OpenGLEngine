@@ -22,9 +22,9 @@ void EditorWindows::ShowHomepageWindow(const char* layout)
 	// Set the window content
 	ImGui::Text("Welcome to the Cy-Engine editor");
 
-	if (EditorStatics::currentProject.has_value())
+	if (EditorStatics::currentProject)
 	{
-		CyprojectFile& project = EditorStatics::currentProject.value();
+		const CyprojectFile& project = *EditorStatics::currentProject;
 
 		std::string text = "The project " + project.buildName + " is currently opened";
 		ImGui::Text(text.c_str());
